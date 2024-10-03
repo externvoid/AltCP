@@ -3,11 +3,14 @@ import NWer
 import SwiftUI
 
 struct ContentView: View {
-  @State var sels: [String] = ["1301"]
+//  @State var sels: [String] = ["1301"]
+//  @AppStorage("Sels") var sels: [String] = ["1301"]
+  @AppStorage("foo") var sels: String = "1301"
+
   //  @State var vms: [VM] = [.init(ar: VM.dummy), .init(ar: VM.dummy)]
   var body: some View {
     VStack(spacing: 0.0) {
-      ChartView3(selected: $sels[0])
+      ChartView3(selected: $sels)
     }
     .padding(.all, 3)
   }
