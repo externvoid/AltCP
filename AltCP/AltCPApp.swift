@@ -1,5 +1,6 @@
 //  Created by Tanaka Hiroshi on 2024/10/01.
 import SwiftUI
+import SwiftData
 
 @main
 struct AltCPApp: App {
@@ -11,6 +12,7 @@ struct AltCPApp: App {
             .frame(minWidth: 400, minHeight: 400)
         }
         .environmentObject(appState)
+        .modelContainer(for: Item.self)
 //        .windowStyle(HiddenTitleBarWindowStyle())
     }
 }

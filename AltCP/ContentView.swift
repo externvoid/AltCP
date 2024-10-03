@@ -1,13 +1,23 @@
 import NWer
 //  Created by Tanaka Hiroshi on 2024/10/01.
+//
 import SwiftUI
+import SwiftData // Index out of range... SwiftDataに初期値が無いせいか?
 
 struct ContentView: View {
-  @State var sels: [String] = ["1301"]
+  @State var sels: [String] = ["0000"]
+  @Environment(\.modelContext) var modelContext
+  @Query var sels_sd: [Item]
   //  @State var vms: [VM] = [.init(ar: VM.dummy), .init(ar: VM.dummy)]
   var body: some View {
     VStack(spacing: 0.0) {
       ChartView3(selected: $sels[0])
+    }
+    .onAppear {
+      sels.append(sels_sd[0].selected)
+    }
+    .onChange(of: sels) {
+//      sels_sd[0].selected = sels[0]
     }
     .padding(.all, 3)
   }
