@@ -5,6 +5,7 @@ import SwiftUI
 struct ContentView: View {
 //  @State var sels: [String] = ["1301"]
 //  @AppStorage("Sels") var sels: [String] = ["1301"]
+//    @State var sels: String = "1301"
   @AppStorage("foo") var sels: String = "1301"
 
   //  @State var vms: [VM] = [.init(ar: VM.dummy), .init(ar: VM.dummy)]
@@ -65,6 +66,7 @@ struct ChartView3: View {
           c.ar = try! await Networker.queryHist(
             c.ticker, DBPath.dbPath(0), DBPath.dbPath(2))
           isLoading = false
+          UserDefaults.standard.set(c.ticker, forKey: "foo")
         }
       }
       .onAppear {
