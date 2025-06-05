@@ -52,14 +52,15 @@ struct ContentView: View {
   }
   // MARK: full Codes
   private func fullCodesPlot() -> some View {
-    let chunkSize = 250
-    let visibleRange = 500 // 表示領域の前後に読み込むアイテム数
+    let chunkSize = 30
+    let visibleRange = 60 // 表示領域の前後に読み込むアイテム数
 
     return ScrollViewReader { proxy in
       ScrollView(.vertical) {
-        LazyVGrid(columns: columns, spacing: 10) {
-          ForEach(Array(stride(from: 0, to: env.codes.count, by: chunkSize)), id: \.self) { startIndex in
-            let endIndex = min(startIndex + chunkSize, env.codes.count)
+//        LazyVStack(alignment: .leading, spacing: 10) {
+          LazyVGrid(columns: columns, spacing: 10) {
+          ForEach(Array(stride(from: 0, to: env.codes.endIndex, by: chunkSize)), id: \.self) { startIndex in
+            let endIndex = min(startIndex + chunkSize, env.codes.endIndex)
             // スクロール位置周辺のデータのみを初期表示
             if abs(startIndex - (scrolledID ?? 0)) <= visibleRange {
               Section(content: {
