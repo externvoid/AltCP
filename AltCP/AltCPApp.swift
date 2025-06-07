@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct AltCPApp: App {
-  var appState: AppState = .init()
+//  @State var appState: AppState = .init()
     var body: some Scene {
         WindowGroup() {
           #if DEBUG
@@ -11,7 +11,7 @@ struct AltCPApp: App {
           #endif
           //        WindowGroup("ChartPlot") {
           ContentView()
-          .environmentObject(AppState())
+//          .environment(AppState())
 //            .navigationTitle("ChartPlot")
           .frame(minWidth: 500, minHeight: 400)
         }

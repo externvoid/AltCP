@@ -19,12 +19,6 @@
 		879469392DB783F600957C34 /* AltCPApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8794691F2DB783F600957C34 /* AltCPApp.swift */; };
 		8794693A2DB783F600957C34 /* ext_Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879469272DB783F600957C34 /* ext_Content.swift */; };
 		8794693B2DB783F600957C34 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879469242DB783F600957C34 /* ContentView.swift */; };
-		8794693C2DB783F600957C34 /* _Config.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 8794691D2DB783F600957C34 /* _Config.xcconfig */; };
-		8794693D2DB783F600957C34 /* version.sh in Resources */ = {isa = PBXBuildFile; fileRef = 8794692D2DB783F600957C34 /* version.sh */; };
-		8794693E2DB783F600957C34 /* build.sh in Resources */ = {isa = PBXBuildFile; fileRef = 879469222DB783F600957C34 /* build.sh */; };
-		8794693F2DB783F600957C34 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8794691B2DB783F600957C34 /* Preview Assets.xcassets */; };
-		879469402DB783F600957C34 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 879469212DB783F600957C34 /* Assets.xcassets */; };
-		879469412DB783F600957C34 /* diployDB.sh in Resources */ = {isa = PBXBuildFile; fileRef = 879469262DB783F600957C34 /* diployDB.sh */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,10 +45,29 @@
 		8794692E2DB783F600957C34 /* VM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VM.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		87DBAF472DF44B3F00A02977 /* Exceptions for "BASE" folder in "AltCP" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				build.sh,
+				diployDB.sh,
+			);
+			target = 87652C3C2CAB87A900942B11 /* AltCP */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		87652C3F2CAB87A900942B11 /* AltCP */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AltCP;
+			sourceTree = "<group>";
+		};
+		87DBAF1E2DF4499D00A02977 /* BASE */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				87DBAF472DF44B3F00A02977 /* Exceptions for "BASE" folder in "AltCP" target */,
+			);
+			path = BASE;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -74,6 +87,7 @@
 		87652C342CAB87A900942B11 = {
 			isa = PBXGroup;
 			children = (
+				87DBAF1E2DF4499D00A02977 /* BASE */,
 				87919AF32DA6886C00C58298 /* README.md */,
 				87652C3F2CAB87A900942B11 /* AltCP */,
 				87652C3E2CAB87A900942B11 /* Products */,
@@ -140,6 +154,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				87652C3F2CAB87A900942B11 /* AltCP */,
+				87DBAF1E2DF4499D00A02977 /* BASE */,
 			);
 			name = AltCP;
 			packageProductDependencies = (
@@ -192,12 +207,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				87919B082DA6886C00C58298 /* README.md in Resources */,
-				8794693C2DB783F600957C34 /* _Config.xcconfig in Resources */,
-				8794693D2DB783F600957C34 /* version.sh in Resources */,
-				8794693E2DB783F600957C34 /* build.sh in Resources */,
-				8794693F2DB783F600957C34 /* Preview Assets.xcassets in Resources */,
-				879469402DB783F600957C34 /* Assets.xcassets in Resources */,
-				879469412DB783F600957C34 /* diployDB.sh in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -350,7 +359,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = AltCP/AltCP.entitlements;
+				CODE_SIGN_ENTITLEMENTS = BASE/AltCP.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -381,7 +390,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = AltCP/AltCP.entitlements;
+				CODE_SIGN_ENTITLEMENTS = BASE/AltCP.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;

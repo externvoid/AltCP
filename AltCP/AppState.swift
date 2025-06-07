@@ -1,14 +1,14 @@
 //  Created by Tanaka Hiroshi on 2024/10/01.
 import Foundation
 import NWer
-
-class AppState: ObservableObject {
-  @Published var typ: Typ = .dy
-  @Published var limit: Int = CANNUMSMA
-  @Published var titleBar: String = "browse history"
-  @Published var codes: [[String]] = []
-  @Published var selection: String? = nil
-  @Published var mode: Mode = .full
+@Observable
+class AppState {
+  var typ: Typ = .dy
+  var limit: Int = CANNUMSMA
+  var titleBar: String = "browse history"
+  var codes: [[String]] = []
+  var selection: String? = nil
+  var mode: Mode = .full
   init() {
     do {
       print("QuerryCodeTbl")

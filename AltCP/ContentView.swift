@@ -5,12 +5,12 @@ import SwiftUI
 struct ContentView: View {
   @AppStorage("foo") var selStr: String = "0000,6952,9432,1301,130A"
   var sels: Queue<String> { str2Que(selStr) }
-  @EnvironmentObject var env: AppState
+  @State var env: AppState = .init()
   @State var scrolledID: Int? = 0
   var body: some View {
+    Group {
     if let _ = env.selection {
       soloCodePlot()
-//      singlePlot(text)
     } else {
       let _ = print("\n <-- Start Plot\n")
       let _ = print("selStr: \(selStr), sels: \(sels.count)")
@@ -18,12 +18,9 @@ struct ContentView: View {
         case .hist: multiPlot()
         case .full: fullCodesPlot()
       }
-//      if env.mode == .hist {
-//        multiPlot()
-//      } else {
-//        fullCodesPlot()
-//      }
     }
+    }
+    .environment(env)
   }
   //
   private func multiPlot() -> some View {
@@ -57,8 +54,8 @@ struct ContentView: View {
 
     return ScrollViewReader { proxy in
       ScrollView(.vertical) {
-//        LazyVStack(alignment: .leading, spacing: 10) {
-          LazyVGrid(columns: columns, spacing: 10) {
+        LazyVGrid(columns: columns, spacing: 10) {
+//          ForEach(Array(stride(from: 0, to: 300, by: chunkSize)), id: \.self) { startIndex in
           ForEach(Array(stride(from: 0, to: env.codes.endIndex, by: chunkSize)), id: \.self) { startIndex in
             let endIndex = min(startIndex + chunkSize, env.codes.endIndex)
             // スクロール位置周辺のデータのみを初期表示
@@ -213,13 +210,14 @@ struct ContentView: View {
 }
 //let _ = print("selStr: \(selStr)"); let _ = print("sels: \(sels.count)")
 #Preview {
+  @Previewable @State var appState: AppState = .init()
   ContentView()
     .navigationTitle("ooPs")
     .frame(width: 420, height: 360*1)
   //    .frame(width: 200, height: 200)
     .padding([.top, .leading, .trailing], 5)
     .padding([.bottom], 7)
-    .environmentObject(AppState())
+    .environment(appState)
 }
 // ???: xx
 // !!!: xx

@@ -11,12 +11,12 @@ struct StockView: View {
   @State var hoLoc: CGPoint = .zero
   @State var oldLoc: CGPoint = .zero
 
-  @StateObject var c: VM
-  @EnvironmentObject var env: AppState; var codes: [[String]] { env.codes }
+  @State var c: VM
+  @Environment(AppState.self) var env; var codes: [[String]] { env.codes }
   @State var titleBar: String = ""
   // MARK: init
   init(selection: Binding<String?>, typ: Typ){
-    _c = StateObject(wrappedValue: VM(ticker: selection.wrappedValue!,typ: typ))
+    _c = State(wrappedValue: VM(ticker: selection.wrappedValue!,typ: typ))
     print("selected@StockView.init: \(selection.wrappedValue ?? "nil")")
   }
   @State var scrollPosition: Int? = 0

@@ -200,7 +200,8 @@ struct TitleBarMnu: ViewModifier {
 //[swift - SwiftUI Add TextField to Menu - Stack Overflow](https://stackoverflow.com/questions/74061120/swiftui-add-textfield-to-menu)
 // MARK: ViewModifier 5
 struct TitleBarBtn2: ViewModifier {
-  @EnvironmentObject var env: AppState
+  @Environment(AppState.self) var env
+//  @Bindable private var env: AppState
   func body(content: Content) -> some View {
     content
       .toolbar {
@@ -244,7 +245,7 @@ struct TitleBarBtn2: ViewModifier {
 
 // MARK: ViewModifier 6
 struct TitleBarMnu2: ViewModifier {
-  @EnvironmentObject var env: AppState
+  @Environment(AppState.self) var env
   @State var txt: String = "Input Num"
   @State var isShown: Bool = false
   func body(content: Content) -> some View {

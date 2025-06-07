@@ -17,14 +17,15 @@ public enum Typ: Int { case dy = 0, wk, mn, all
 
 // MARK: VM
 @MainActor
-public class VM: ObservableObject {
-  @Published public var ar: [candle] = []
-  var wk:[candle] = []
-  var mn:[candle] = []
-  var dy:[candle] = []
-  var prevTicker: String = ""
-  var prevTyp: Typ = .dy
-  @Published var limit: Int = CANNUMSMA
+@Observable
+public class VM {
+  public var ar: [candle] = []
+  @ObservationIgnored var wk:[candle] = []
+  @ObservationIgnored var mn:[candle] = []
+  @ObservationIgnored var dy:[candle] = []
+  @ObservationIgnored var prevTicker: String = ""
+  @ObservationIgnored var prevTyp: Typ = .dy
+  var limit: Int = CANNUMSMA
   {
     didSet {
       switch typ {
@@ -38,7 +39,7 @@ public class VM: ObservableObject {
       }
     }
   }
-  @Published public var ticker: String = ""
+  public var ticker: String = ""
   {
     didSet {
       print("--- didSet ticker: \(ticker)---")
@@ -67,7 +68,7 @@ public class VM: ObservableObject {
       }
     }
   }
-  @Published public var typ: Typ = .dy
+  public var typ: Typ = .dy
   {
     didSet {
       print("--- didSet typ: \(typ)---")
@@ -110,23 +111,27 @@ public class VM: ObservableObject {
     self.typ = typ
     print("--- init(ticker, typ:)@VM ticker: \(ticker), typ: \(typ) ---")
   }
-
+  @ObservationIgnored
   public var max: Double {
     ar.reduce(into: -Double.infinity) { r, e in
       r = [e.1, e.2, e.3, e.4, r].max()!
     }
   }
+  @ObservationIgnored
   public var min: Double {
     ar.reduce(into: +Double.infinity) { r, e in
       r = [e.1, e.2, e.3, e.4, r].min()!
     }
   }
+  @ObservationIgnored
   public var vmax: Double {
     ar.reduce(into: -Double.infinity) { r, e in
       r = [e.5, r].max()!
     }
   }
+  @ObservationIgnored
   public var qheight: Double { max - min }  //quote axis hieght
+  @ObservationIgnored
   public var yticks: [Double] {
     var ret: [Double] = []
     let n = floor(log10(qheight))  // number of digits
@@ -154,6 +159,7 @@ public class VM: ObservableObject {
     return ret
   }
   // 月初を検出
+  @ObservationIgnored
   public var xticks: [xtick] {
     var ret: [xtick] = []
     var st: Bool = false

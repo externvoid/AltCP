@@ -3,7 +3,7 @@ import SwiftUI
 
 // MARK: ListItemView
 struct ListItemView: View {
-  @ObservedObject var c: VM
+  @State var c: VM
   @Binding var isShown: Bool
   var n: Int
   var title: String

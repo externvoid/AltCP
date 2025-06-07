@@ -12,7 +12,7 @@ extension StockView {
         // 1
         Canvas { ctx, size in  // size: 描画エリア、ar: 正規化取引値(0 - 1.0)
           candlestick(ctx, size)
-          gridlines(ctx, size)
+          gridlinesNcompanyInfo(ctx, size)
         }
         .frame(width: fsize.width, height: fsize.height * 3.0 / 4.0)
         // 2
@@ -124,7 +124,7 @@ extension StockView {
 
   // MARK: - draw 縦軸目盛り線キャプション+横線 & 銘柄コード、銘柄名、特徴
   // ticker2nameの実装が必要
-  func gridlines(_ ctx: GraphicsContext, _ size: CGSize) {
+  func gridlinesNcompanyInfo(_ ctx: GraphicsContext, _ size: CGSize) {
     if c.ar.isEmpty { return }
     let h = size.height
     let rect = CGRect(origin: .zero, size: size)  // 描画エリア
@@ -146,8 +146,10 @@ extension StockView {
         Text(e.formatNumber).font(.system(size: 10.5)),
         at: CGPoint(x: rect.minX, y: y), anchor: UnitPoint(x: -0.0, y: -0.1))  //.bottomLeading)
     }
+
+    let pos = codes.binarySearch { $0[0] < c.ticker }
     ctx.draw(
-      Text(findInfo(c.ticker).joined(separator: ": "))
+      Text(String(pos) + "--" + findInfo(c.ticker).joined(separator: ": "))
         .font(.system(size: 10.5)).foregroundColor(.yellow.opacity(0.6)),
       at: CGPoint(x: 0, y: 0), anchor: UnitPoint(x: -0.0, y: -0.1))
   }
