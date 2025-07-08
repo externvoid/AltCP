@@ -21,4 +21,7 @@ class AppState: ObservableObject {
       print("error: \(error)")
     }
   }
+  deinit {
+    Networker.deInitDB()
+  }
 }
