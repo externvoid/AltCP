@@ -14,8 +14,7 @@ class AppState: ObservableObject {
       print("QuerryCodeTbl")
       Networker.initDB(DBPath.dbPath(1))
       codes = try Task.sync {
-        try await Networker.queryCodeTbl(
-          DBPath.dbPath(1), DBPath.dbPath(2))
+        try await Networker.queryCodeTbl("", "")
       }
     } catch {
       print("error: \(error)")
