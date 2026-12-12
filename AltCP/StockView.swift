@@ -5,28 +5,17 @@ import SwiftUI
 /// - Description: chart wrapper
 /// - Parameter selected: ticker code
 struct StockView: View {
-  @AppStorage("foo") var selStr: String = "0000,6952,9432,1301"
-  var sels: Queue<String> { str2Que(selStr) }
-  @State var isShown: Bool = false
+  @Binding var selection: String?
   @State var hoLoc: CGPoint = .zero
   @State var oldLoc: CGPoint = .zero
 
   @State var c: VM
   @Environment(AppState.self) var env; var codes: [[String]] { env.codes }
-  @State var titleBar: String = ""
   // MARK: init
   init(selection: Binding<String?>, typ: Typ){
+    _selection = selection
     _c = State(wrappedValue: VM(ticker: selection.wrappedValue!,typ: typ))
     print("selected@StockView.init: \(selection.wrappedValue ?? "nil")")
-  }
-  @State var scrollPosition: Int? = 0
-  @State var txt: String = ""  // 検索key
-  @State var isLoading: Bool = false
-  var allItems: [String] {  // code, company, category
-    codes.map { e in e[0] + ": " + e[1] + ": " + e[2] }
-  }
-  var items: [String] {
-    txt.isEmpty ? allItems : Array(allItems.filter { $0.contains(txt) })
   }
   // MARK: body
   var body: some View {
@@ -41,6 +30,14 @@ struct StockView: View {
     }
     .onChange(of: c.ticker) {
       print("onChange: \(c.ticker): c.ar: \(c.ar.count)")
+      if env.selection != nil {
+        env.selection = c.ticker
+      }
+    }
+    .onChange(of: selection) {
+      if let newTicker = selection, newTicker != c.ticker {
+        c.ticker = newTicker
+      }
     }
     .onChange(of: env.typ) { c.typ = env.typ }
     .onChange(of: env.limit) { c.limit = env.limit }
@@ -63,8 +60,6 @@ extension StockView {
       candle(fsize: fsize)
         .modifier(OnKeyPress(c: c, codes: codes))
       dateOHLCV(fsize: fsize)
-      btn
-        .padding([.bottom, .trailing], 3)
     }  //   Z
     .modifier(OnHover(hoLoc: $hoLoc, oldLoc: $oldLoc, fsize: fsize))
   }  // chart
