@@ -115,8 +115,7 @@ struct ContentView: View {
       }
       .modifier(TitleBarMnu2())
       .modifier(TitleBarBtn2())
-      .modifier(TitleBarSelectBtn())
-      //    .modifier(TitleBarMnu(limit: $env.limit))
+        //    .modifier(TitleBarMnu(limit: $env.limit))
       //    .modifier(TitleBarBtn(typ: $env.typ))
       .navigationTitle(env.titleBar)
       .padding(.bottom, 4.5)
@@ -149,8 +148,7 @@ struct ContentView: View {
       }
       .modifier(TitleBarMnu2())
       .modifier(TitleBarBtn2())
-      .modifier(TitleBarSelectBtn())
-//      .modifier(TitleBarMnu(limit: $env.limit))
+  //      .modifier(TitleBarMnu(limit: $env.limit))
 //      .modifier(TitleBarBtn(typ: $env.typ))
       .navigationTitle(env.titleBar)
       .padding(.bottom, 4.5)
@@ -192,7 +190,6 @@ struct ContentView: View {
     }
     .modifier(TitleBarMnu2())
     .modifier(TitleBarBtn2())
-    .modifier(TitleBarSelectBtn())
     //    .modifier(TitleBarMnu(limit: $env.limit))
     //    .modifier(TitleBarBtn(typ: $env.typ, dwm: $env.dwm))
     .navigationTitle(env.titleBar)
