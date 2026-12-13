@@ -31,6 +31,11 @@ struct ContentView: View {
             .onLongPressGesture {
               env.selection = e
             }
+            .draggable(e)
+            .dropDestination(for: String.self) { draggedTickers, _ in
+              guard let draggedTicker = draggedTickers.first else { return false }
+              return reorderTicker(draggedTicker, before: e)
+            }
             .frame(height: CHARTWIDTH*0.75)
             .padding(5)
         }
@@ -48,6 +53,25 @@ struct ContentView: View {
       env.titleBar = "Browse History"
     }
   }
+
+  private func reorderTicker(_ draggedTicker: String, before targetTicker: String) -> Bool {
+    var tickers = Array(sels.ar)
+    guard let sourceIndex = tickers.firstIndex(of: draggedTicker),
+          let targetIndex = tickers.firstIndex(of: targetTicker),
+          sourceIndex != targetIndex else {
+      return false
+    }
+
+    let ticker = tickers.remove(at: sourceIndex)
+    guard let insertionIndex = tickers.firstIndex(of: targetTicker),
+          insertionIndex != sourceIndex else {
+      return false
+    }
+    tickers.insert(ticker, at: insertionIndex)
+    selStr = tickers.joined(separator: ",")
+    return true
+  }
+
   // MARK: full Codes
   private func fullCodesPlot() -> some View {
     let chunkSize = 30
