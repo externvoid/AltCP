@@ -38,6 +38,13 @@ struct ContentView: View {
             }
             .frame(height: CHARTWIDTH*0.75)
             .padding(5)
+            .contextMenu {
+              Button(role: .destructive) {
+                removeTicker(e)
+              } label: {
+                Label("履歴から削除", systemImage: "trash")
+              }
+            }
         }
       }
     } // ScrollView
@@ -70,6 +77,13 @@ struct ContentView: View {
     tickers.insert(ticker, at: insertionIndex)
     selStr = tickers.joined(separator: ",")
     return true
+  }
+
+  private func removeTicker(_ ticker: String) {
+    var tickers = Array(sels.ar)
+    guard let index = tickers.firstIndex(of: ticker) else { return }
+    tickers.remove(at: index)
+    selStr = tickers.joined(separator: ",")
   }
 
   // MARK: full Codes
