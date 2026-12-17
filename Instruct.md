@@ -1,8 +1,13 @@
-- このworkspaceにはAltCP.xcodeprojが格納されておりXcodeアプリで開くことが出来ます。
+- このworkspaceにはAltCP.xcodeprojが格納されておりXcodeで開くことが出来ます。
 - AltCP.xcodeprojはmacOS用アプリです。
 - アプリは東京証券取引所で取引される銘柄の株価チャートを表示します
 - アプリはNWer Frameworkに依存しておりこのFrameworkは/Users/tanaka/Documents/SwiftUI_app/NWerにあります
 
-- StockViewのextensionではCandleStick Chart, Volume Chart, CursorLine, btnが定義されており、btnを使うとStockViewに表示する銘柄を選択するpopUpを起動できます。
+- 次の4つの関数のいずれか1つを呼ぶことでStockViewの4つの表示モードが切り替わります。
 
-# AltCPの銘柄を選択するpopUpをStockViewから取り除きタイトルバーへボタンを配置してpopUpを起動する様に改造して下さい。タイトルバーへ配置するボタンの名は適当に考えて下さい
+multiPlot(): BookMark
+fullCodesPlot(): 銘柄コード順に3800銘柄をScrollViewに表示
+singlePlot(): Windowに1銘柄のみを大きく表示
+dwmPlot(): 1銘柄を日足、週足、月足表示する
+
+# fullCodesPlotが呼ばれた時にのみタイトルバーにGoToボタンを配置して銘柄を選択するpopUpを起動できる様にして下さい。選択した銘柄がScrollView内のLazyVGridのどこかに現れる様にスクロールさせて下さい。

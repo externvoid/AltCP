@@ -7,6 +7,7 @@ struct ContentView: View {
   var sels: Queue<String> { str2Que(selStr) }
   @State var env: AppState = .init()
   @State var scrolledID: Int? = 0
+  @State var pendingGoToID: Int? = nil
   var body: some View {
     Group {
     if let _ = env.selection {
@@ -98,7 +99,8 @@ struct ContentView: View {
           ForEach(Array(stride(from: 0, to: env.codes.endIndex, by: chunkSize)), id: \.self) { startIndex in
             let endIndex = min(startIndex + chunkSize, env.codes.endIndex)
             // スクロール位置周辺のデータのみを初期表示
-            if abs(startIndex - (scrolledID ?? 0)) <= visibleRange {
+            let activeScrollID = pendingGoToID ?? scrolledID ?? 0
+            if abs(startIndex - activeScrollID) <= visibleRange {
               Section(content: {
                 ForEach(startIndex..<endIndex, id: \.self) { n in
                   StockView(selection: .constant(env.codes[n].first), typ: env.typ)
@@ -153,6 +155,9 @@ struct ContentView: View {
       }
       .modifier(TitleBarMnu2())
       .modifier(TitleBarBtn2())
+      .modifier(TitleBarGoToBtn { index in
+        scrollToStock(at: index, proxy: proxy)
+      })
         //    .modifier(TitleBarMnu(limit: $env.limit))
       //    .modifier(TitleBarBtn(typ: $env.typ))
       .navigationTitle(env.titleBar)
@@ -161,6 +166,20 @@ struct ContentView: View {
     }
     .onAppear {
       env.titleBar = "All Codes"
+    }
+  }
+
+  private func scrollToStock(at index: Int, proxy: ScrollViewProxy) {
+    pendingGoToID = index
+    scrolledID = index
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(50))
+      proxy.scrollTo(index, anchor: .center)
+      try? await Task.sleep(for: .milliseconds(100))
+      proxy.scrollTo(index, anchor: .center)
+      if pendingGoToID == index {
+        pendingGoToID = nil
+      }
     }
   }
   //    ScrollViewReader { proxy in
