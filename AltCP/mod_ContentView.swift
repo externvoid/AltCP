@@ -326,3 +326,255 @@ struct TitleBarMnu2: ViewModifier {
       }
   }
 }
+
+// MARK: ViewModifier 7 - TitleBarSelectBtn
+struct TitleBarSelectBtn: ViewModifier {
+  @Environment(AppState.self) var env
+  @AppStorage("foo") var selStr: String = "0000,6952,9432,1301,130A"
+  @State var isShown: Bool = false
+  @State var scrollPosition: Int? = 0
+  @State var txt: String = ""
+
+  var sels: Queue<String> { str2Que(selStr) }
+  var allItems: [String] {
+    env.codes.map { e in e[0] + ": " + e[1] + ": " + e[2] }
+  }
+  var items: [String] {
+    txt.isEmpty ? allItems : allItems.filter { $0.contains(txt) }
+  }
+
+  func body(content: Content) -> some View {
+    content
+      .toolbar {
+        ToolbarItem(placement: .primaryAction) {
+          Button {
+            isShown = true
+          } label: {
+            HStack(spacing: 4) {
+              Image(systemName: "plus.circle")
+              Text("Select")
+            }
+          }
+          .popover(isPresented: $isShown) {
+            popUp
+              .frame(width: 300, height: 300)
+          }
+        }
+      }
+  }
+
+  @ViewBuilder
+  var popUp: some View {
+    VStack {
+      textBox(txt: $txt)
+      ScrollViewReader { proxy in
+        ScrollView {
+          LazyVStack(spacing: 0) {
+            ForEach(0..<items.count, id: \.self) { number in
+              Button(action: {
+                scrollPosition = number
+                let t = items[number].components(separatedBy: ":").first ?? ""
+                selectTicker(t)
+                print("tapped \(scrollPosition!)")
+                print("tapped \(items[number])")
+              }) {
+                Text(items[number])
+                  .fontDesign(.monospaced)
+                  .frame(width: 260, height: 20, alignment: .topLeading)
+                  .lineLimit(1)
+                  .foregroundColor(.blue)
+              }
+              .background(Color.black.opacity(0.7))
+              .id(number)
+            }
+            .scrollTargetLayout()
+          }
+        }
+        .scrollPosition(id: $scrollPosition)
+        .onAppear {
+          proxy.scrollTo(scrollPosition, anchor: .leading)
+        }
+      }
+    }
+    .padding()
+    .onChange(of: txt) {
+      scrollPosition = 0
+    }
+  }
+
+  func textBox(txt: Binding<String>) -> some View {
+    HStack {
+      Spacer()
+      TextField("code or name", text: txt).font(.title3)
+        .onSubmit {
+          print("press Enter: \(txt.wrappedValue)")
+          if !items.isEmpty {
+            let t = items[0].components(separatedBy: ":").first ?? ""
+            selectTicker(t)
+          } else {
+            isShown = false
+          }
+        }
+      Spacer()
+      Button {
+        self.txt = ""
+      } label: {
+        Image(systemName: "xmark.circle").resizable()
+          .frame(width: 25, height: 25)
+          .scaledToFit()
+      }
+    }
+  }
+
+  private func selectTicker(_ t: String) {
+    guard !t.isEmpty else { return }
+    if let a = makeSelStr(sels.ar, t) {
+      selStr = a
+    }
+    if env.selection != nil {
+      env.selection = t
+      env.titleBar = t
+    }
+    isShown = false
+  }
+
+  private func makeSelStr(_ ar: [String], _ choice: String) -> String? {
+    let selStr: String
+    var br: [String] = Array(ar)
+    let t = ar.joined(separator: ",")
+    if !ar.contains(choice) {
+      if ar.count >= MAXSIZE {
+        br.remove(at: 0)
+        selStr = br.joined(separator: ",") + "," + choice
+      } else {
+        selStr = t.isEmpty ? choice : t + "," + choice
+      }
+      UserDefaults.standard.set(selStr, forKey: "foo")
+      return selStr
+    }
+    return nil
+  }
+}
+
+// MARK: ViewModifier 8 - TitleBarGoToBtn
+struct TitleBarGoToBtn: ViewModifier {
+  @Environment(AppState.self) private var env
+  @State private var isShown: Bool = false
+  @State private var scrollPosition: Int? = 0
+  @State private var txt: String = ""
+  @FocusState private var isTextFieldFocused: Bool
+
+  let onSelect: (Int) -> Void
+
+  private struct GoToItem: Identifiable {
+    let id: Int
+    let text: String
+  }
+
+  private var allItems: [GoToItem] {
+    env.codes.enumerated().map { index, e in
+      GoToItem(id: index, text: e.prefix(3).joined(separator: ": "))
+    }
+  }
+
+  private var items: [GoToItem] {
+    txt.isEmpty ? allItems : allItems.filter { $0.text.localizedCaseInsensitiveContains(txt) }
+  }
+
+  func body(content: Content) -> some View {
+    content
+      .toolbar {
+        ToolbarItem(placement: .primaryAction) {
+          Button {
+            isShown = true
+          } label: {
+            HStack(spacing: 4) {
+              Image(systemName: "arrow.right.circle")
+              Text("GoTo")
+            }
+          }
+          .popover(isPresented: $isShown) {
+            popUp
+              .frame(width: 300, height: 300)
+          }
+        }
+      }
+  }
+
+  @ViewBuilder
+  private var popUp: some View {
+    VStack {
+      textBox(txt: $txt)
+      ScrollViewReader { proxy in
+        ScrollView {
+          LazyVStack(spacing: 0) {
+            ForEach(items) { item in
+              Button(action: {
+                scrollPosition = item.id
+                selectItem(at: item.id)
+              }) {
+                Text(item.text)
+                  .fontDesign(.monospaced)
+                  .frame(width: 260, height: 20, alignment: .topLeading)
+                  .lineLimit(1)
+                  .foregroundColor(.blue)
+              }
+              .background(Color.black.opacity(0.7))
+              .id(item.id)
+            }
+            .scrollTargetLayout()
+          }
+        }
+        .scrollPosition(id: $scrollPosition)
+        .onAppear {
+          isTextFieldFocused = true
+          let targetID = items.contains(where: { $0.id == scrollPosition })
+            ? scrollPosition
+            : items.first?.id
+          if let targetID {
+            proxy.scrollTo(targetID, anchor: .top)
+          }
+        }
+        .onChange(of: txt) {
+          let firstID = items.first?.id
+          scrollPosition = firstID
+          if let firstID {
+            proxy.scrollTo(firstID, anchor: .top)
+          }
+        }
+      }
+    }
+    .padding()
+  }
+
+  private func textBox(txt: Binding<String>) -> some View {
+    HStack {
+      Spacer()
+      TextField("code or name", text: txt)
+        .font(.title3)
+        .focused($isTextFieldFocused)
+        .onSubmit {
+          if let firstItem = items.first {
+            selectItem(at: firstItem.id)
+          } else {
+            isShown = false
+          }
+        }
+      Spacer()
+      Button {
+        self.txt = ""
+      } label: {
+        Image(systemName: "xmark.circle")
+          .resizable()
+          .frame(width: 25, height: 25)
+          .scaledToFit()
+      }
+    }
+  }
+
+  private func selectItem(at index: Int) {
+    guard env.codes.indices.contains(index) else { return }
+    isShown = false
+    onSelect(index)
+  }
+}

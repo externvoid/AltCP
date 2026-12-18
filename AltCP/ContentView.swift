@@ -7,6 +7,7 @@ struct ContentView: View {
   var sels: Queue<String> { str2Que(selStr) }
   @State var env: AppState = .init()
   @State var scrolledID: Int? = 0
+  @State var pendingGoToID: Int? = nil
   var body: some View {
     Group {
     if let _ = env.selection {
@@ -31,13 +32,26 @@ struct ContentView: View {
             .onLongPressGesture {
               env.selection = e
             }
+            .draggable(e)
+            .dropDestination(for: String.self) { draggedTickers, _ in
+              guard let draggedTicker = draggedTickers.first else { return false }
+              return reorderTicker(draggedTicker, before: e)
+            }
             .frame(height: CHARTWIDTH*0.75)
             .padding(5)
+            .contextMenu {
+              Button(role: .destructive) {
+                removeTicker(e)
+              } label: {
+                Label("履歴から削除", systemImage: "trash")
+              }
+            }
         }
       }
     } // ScrollView
     .modifier(TitleBarMnu2())
     .modifier(TitleBarBtn2())
+    .modifier(TitleBarSelectBtn())
     //    .modifier(TitleBarMnu(limit: $env.limit))
     //    .modifier(TitleBarBtn(typ: $env.typ))
     .navigationTitle(env.titleBar)
@@ -47,6 +61,32 @@ struct ContentView: View {
       env.titleBar = "Browse History"
     }
   }
+
+  private func reorderTicker(_ draggedTicker: String, before targetTicker: String) -> Bool {
+    var tickers = Array(sels.ar)
+    guard let sourceIndex = tickers.firstIndex(of: draggedTicker),
+          let targetIndex = tickers.firstIndex(of: targetTicker),
+          sourceIndex != targetIndex else {
+      return false
+    }
+
+    let ticker = tickers.remove(at: sourceIndex)
+    guard let insertionIndex = tickers.firstIndex(of: targetTicker),
+          insertionIndex != sourceIndex else {
+      return false
+    }
+    tickers.insert(ticker, at: insertionIndex)
+    selStr = tickers.joined(separator: ",")
+    return true
+  }
+
+  private func removeTicker(_ ticker: String) {
+    var tickers = Array(sels.ar)
+    guard let index = tickers.firstIndex(of: ticker) else { return }
+    tickers.remove(at: index)
+    selStr = tickers.joined(separator: ",")
+  }
+
   // MARK: full Codes
   private func fullCodesPlot() -> some View {
     let chunkSize = 30
@@ -59,7 +99,8 @@ struct ContentView: View {
           ForEach(Array(stride(from: 0, to: env.codes.endIndex, by: chunkSize)), id: \.self) { startIndex in
             let endIndex = min(startIndex + chunkSize, env.codes.endIndex)
             // スクロール位置周辺のデータのみを初期表示
-            if abs(startIndex - (scrolledID ?? 0)) <= visibleRange {
+            let activeScrollID = pendingGoToID ?? scrolledID ?? 0
+            if abs(startIndex - activeScrollID) <= visibleRange {
               Section(content: {
                 ForEach(startIndex..<endIndex, id: \.self) { n in
                   StockView(selection: .constant(env.codes[n].first), typ: env.typ)
@@ -114,7 +155,10 @@ struct ContentView: View {
       }
       .modifier(TitleBarMnu2())
       .modifier(TitleBarBtn2())
-      //    .modifier(TitleBarMnu(limit: $env.limit))
+      .modifier(TitleBarGoToBtn { index in
+        scrollToStock(at: index, proxy: proxy)
+      })
+        //    .modifier(TitleBarMnu(limit: $env.limit))
       //    .modifier(TitleBarBtn(typ: $env.typ))
       .navigationTitle(env.titleBar)
       .padding(.bottom, 4.5)
@@ -122,6 +166,20 @@ struct ContentView: View {
     }
     .onAppear {
       env.titleBar = "All Codes"
+    }
+  }
+
+  private func scrollToStock(at index: Int, proxy: ScrollViewProxy) {
+    pendingGoToID = index
+    scrolledID = index
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(50))
+      proxy.scrollTo(index, anchor: .center)
+      try? await Task.sleep(for: .milliseconds(100))
+      proxy.scrollTo(index, anchor: .center)
+      if pendingGoToID == index {
+        pendingGoToID = nil
+      }
     }
   }
   //    ScrollViewReader { proxy in
@@ -147,7 +205,7 @@ struct ContentView: View {
       }
       .modifier(TitleBarMnu2())
       .modifier(TitleBarBtn2())
-//      .modifier(TitleBarMnu(limit: $env.limit))
+  //      .modifier(TitleBarMnu(limit: $env.limit))
 //      .modifier(TitleBarBtn(typ: $env.typ))
       .navigationTitle(env.titleBar)
       .padding(.bottom, 4.5)
