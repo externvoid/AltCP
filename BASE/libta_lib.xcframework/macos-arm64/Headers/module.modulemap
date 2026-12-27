@@ -1,0 +1,4 @@
+module TALib {
+    header "ta_libc.h"
+    export *
+}

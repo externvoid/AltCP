@@ -1,120 +1,134 @@
 //  Created by Tanaka Hiroshi on 2025/05/15.
 import SwiftUI
 
-// MARK: StockView
-/// - Description: chart wrapper
-/// - Parameter selected: ticker code
+// MARK: - StockView
+/// Chart wrapper for a single ticker symbol
 struct StockView: View {
-  @Binding var selection: String?
-  @State var hoLoc: CGPoint = .zero
-  @State var oldLoc: CGPoint = .zero
+    @Binding var selection: String?
+    @State var c: VM
+    @Environment(AppState.self) var env
+    var codes: [[String]] { env.codes }
 
-  @State var c: VM
-  @Environment(AppState.self) var env; var codes: [[String]] { env.codes }
-  // MARK: init
-  init(selection: Binding<String?>, typ: Typ){
-    _selection = selection
-    _c = State(wrappedValue: VM(ticker: selection.wrappedValue!,typ: typ))
-    print("selected@StockView.init: \(selection.wrappedValue ?? "nil")")
-  }
-  // MARK: body
-  var body: some View {
-    GeometryReader { geometry in
-      let fsize = geometry.frame(in: .local).size
-      if !c.ar.isEmpty {
-        chart(fsize: fsize) // MARK: plot
-      }
-    }  // geo
-    .onTapGesture {
-      print("code@onTapGesture: \(c.ticker)"); env.titleBar = c.ticker
+    // MARK: init
+    init(selection: Binding<String?>, typ: Typ) {
+        _selection = selection
+        let initialTicker = selection.wrappedValue ?? ""
+        _c = State(wrappedValue: VM(ticker: initialTicker, typ: typ))
     }
-    .onChange(of: c.ticker) {
-      print("onChange: \(c.ticker): c.ar: \(c.ar.count)")
-      if env.selection != nil {
-        env.selection = c.ticker
-      }
-    }
-    .onChange(of: selection) {
-      if let newTicker = selection, newTicker != c.ticker {
-        c.ticker = newTicker
-      }
-    }
-    .onChange(of: env.typ) { c.typ = env.typ }
-    .onChange(of: env.limit) { c.limit = env.limit }
-    .onAppear {
-//      c.ticker = sels.ar.first!
-      print("onAppear@GeometryReader: \(c.ticker): c.ar: \(c.ar.count)")
-    }
-    .background(
-      Color("chartBg").opacity(0.5), in: RoundedRectangle(cornerRadius: 5.0))
-//    .padding([.bottom], 1.5) // eliminate focusable frame lack at bottom
-  }  // body
-}  // View
-extension StockView {
-// MARK: chart
-  func chart(fsize: CGSize) -> some View {
-    ZStack(alignment: .bottomTrailing) {
-      CursorLine(hoLoc: hoLoc)
-        .stroke(Color.red.opacity(0.3), lineWidth: 1)
-        .frame(width: fsize.width)
-      candle(fsize: fsize)
-        .modifier(OnKeyPress(c: c, codes: codes))
-      dateOHLCV(fsize: fsize)
-    }  //   Z
-    .modifier(OnHover(hoLoc: $hoLoc, oldLoc: $oldLoc, fsize: fsize))
-  }  // chart
-// - Description
-// MARK: dateOHLCV
-/// - Description: zzz
-/// - Parameter zz
-  func dateOHLCV(fsize: CGSize) -> some View {
-    VStack(spacing: 0.0) {
-      var i: Int {
-        let cnt = c.ar.count
-        let n = Int(hoLoc.x / fsize.width * Double(cnt))
-        return n >= cnt ? cnt - 1 : n
-      }
-      var str: String {
-        if !c.ar.isEmpty {
-          let v = c.ar[i].volume.formatNumber
-          let d = c.ar[i].date
-          let o = c.ar[i].open.formatNumber
-          let h = c.ar[i].high.formatNumber
-          let l = c.ar[i].low.formatNumber
-          let cl = c.ar[i].close.formatNumber
-          var ch = 0.0
-          if i != 0 {
-            ch = (c.ar[i].close - c.ar[i - 1].close) / c.ar[i - 1].close * 100.0
-          }
-          return
-            """
-            d: \(d) v: \(v) ch: \(String(format: "%5.2f", ch))%
-            o: \(o) h: \(h) l: \(l) c: \(cl)
-            """
-        } else {
-          return ""
+
+    // MARK: body
+    var body: some View {
+        GeometryReader { geometry in
+            let fsize = geometry.frame(in: .local).size
+            if !c.ar.isEmpty {
+                chart(fsize: fsize)
+            }
         }
-      }
-      Spacer()
-      HStack {
-        Text(str)
-          .font(.system(size: 10.5, design: .monospaced))
-          .foregroundColor(.yellow.opacity(0.6))
-          .offset(y: -12)
-        Spacer()
-      }
+        .onTapGesture {
+            env.titleBar = c.ticker
+        }
+        .onChange(of: c.ticker) {
+            if env.selection != nil {
+                env.selection = c.ticker
+            }
+        }
+        .onChange(of: selection) {
+            if let newTicker = selection, newTicker != c.ticker {
+                c.ticker = newTicker
+            }
+        }
+        .onChange(of: env.typ) { c.typ = env.typ }
+        .onChange(of: env.limit) { c.limit = env.limit }
+        .background(
+            Color("chartBg").opacity(0.5),
+            in: RoundedRectangle(cornerRadius: 5.0)
+        )
     }
-  }  // dateOHLCV
 }
 
-// MARK: Shape
+extension StockView {
+    // MARK: chart
+    func chart(fsize: CGSize) -> some View {
+        ZStack(alignment: .bottomTrailing) {
+            candle(fsize: fsize)
+                .modifier(OnKeyPress(c: c, codes: codes))
+            CursorOverlayView(candles: c.ar, fsize: fsize)
+        }
+    }
+}
+
+// MARK: - CursorOverlayView
+private struct CursorOverlayView: View {
+    let candles: [candle]
+    let fsize: CGSize
+
+    @State private var hoLoc: CGPoint = .zero
+    @State private var oldLoc: CGPoint = .zero
+
+    private var hoveredIndex: Int? {
+        guard !candles.isEmpty, fsize.width > 0 else { return nil }
+        let raw = Int(hoLoc.x / fsize.width * Double(candles.count))
+        return min(max(raw, 0), candles.count - 1)
+    }
+
+    private var ohlcvText: String {
+        guard let i = hoveredIndex else { return "" }
+        let bar = candles[i]
+        let v = bar.volume.formatNumber
+        let d = bar.date
+        let o = bar.open.formatNumber
+        let h = bar.high.formatNumber
+        let l = bar.low.formatNumber
+        let cl = bar.close.formatNumber
+        var ch = 0.0
+        if i > 0 {
+            let prevClose = candles[i - 1].close
+            if prevClose != 0 {
+                ch = (bar.close - prevClose) / prevClose * 100.0
+            }
+        }
+        return """
+        d: \(d) v: \(v) ch: \(String(format: "%5.2f", ch))%
+        o: \(o) h: \(h) l: \(l) c: \(cl)
+        """
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            Color.clear
+                .contentShape(Rectangle())
+            CursorLine(hoLoc: hoLoc)
+                .stroke(Color.red.opacity(0.3), lineWidth: 1)
+                .frame(width: fsize.width, height: fsize.height)
+                .allowsHitTesting(false)
+            if !ohlcvText.isEmpty {
+                VStack(spacing: 0.0) {
+                    Spacer()
+                    HStack {
+                        Text(ohlcvText)
+                            .font(.system(size: 10.5, design: .monospaced))
+                            .foregroundColor(.yellow.opacity(0.6))
+                            .offset(y: -12)
+                        Spacer()
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .frame(width: fsize.width, height: fsize.height)
+        .modifier(OnHover(hoLoc: $hoLoc, oldLoc: $oldLoc, fsize: fsize))
+    }
+}
+
+// MARK: - CursorLine
 struct CursorLine: Shape {
-  //  @Binding var hoLoc: CGPoint
-  var hoLoc: CGPoint
-  func path(in rect: CGRect) -> Path {
-    var path = Path()
-    path.move(to: CGPoint(x: hoLoc.x, y: rect.minY))
-    path.addLine(to: CGPoint(x: hoLoc.x, y: rect.maxY))
-    return path
-  }
+    var hoLoc: CGPoint
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let x = min(max(hoLoc.x, rect.minX), rect.maxX)
+        path.move(to: CGPoint(x: x, y: rect.minY))
+        path.addLine(to: CGPoint(x: x, y: rect.maxY))
+        return path
+    }
 }

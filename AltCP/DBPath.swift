@@ -6,18 +6,24 @@
 //
 
 
-enum DBPath {
-  static func dbPath(_ num: Int) -> String {
-//    let dbBase = "~/Library/Application Support/ChartPlot/"
-    let dbBase = "/Users/tanaka/Library/Application Support/ChartPlot/"
+import Foundation
 
-    let dbPath0 = dbBase + "crawling.db"
-    let dbPath1 = dbBase + "yatoday.db"
-    let dbPath2 = dbBase + "n225Hist.db"
-    switch num {
-      case 1: return dbPath1
-      case 2: return dbPath2
-      default: return dbPath0
+enum DBPath {
+    private static var dbDirectory: URL {
+        let appSupport = FileManager.default.urls(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask
+        ).first ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support", isDirectory: true)
+        return appSupport.appendingPathComponent("ChartPlot", isDirectory: true)
     }
-  }
+
+    static func dbPath(_ num: Int) -> String {
+        let fileName: String
+        switch num {
+        case 1: fileName = "yatoday.db"
+        case 2: fileName = "n225Hist.db"
+        default: fileName = "crawling.db"
+        }
+        return dbDirectory.appendingPathComponent(fileName).path
+    }
 }

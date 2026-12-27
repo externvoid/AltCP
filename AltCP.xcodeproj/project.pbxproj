@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8745E67A30D916600012721E /* Review.md in Resources */ = {isa = PBXBuildFile; fileRef = 8745E67930D916600012721E /* Review.md */; };
+		8745E68930D94C3D0012721E /* Report.md in Resources */ = {isa = PBXBuildFile; fileRef = 8745E68830D94C3D0012721E /* Report.md */; };
+		8745E68B30D94D3D0012721E /* NewFeat.md in Resources */ = {isa = PBXBuildFile; fileRef = 8745E68A30D94D3D0012721E /* NewFeat.md */; };
 		87919B082DA6886C00C58298 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 87919AF32DA6886C00C58298 /* README.md */; };
 		8791A44E2DAFD7C100C58298 /* NWer in Frameworks */ = {isa = PBXBuildFile; productRef = 8791A44D2DAFD7C100C58298 /* NWer */; };
 		879469302DB783F600957C34 /* ListItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8794692A2DB783F600957C34 /* ListItemView.swift */; };
@@ -21,7 +24,21 @@
 		8794693B2DB783F600957C34 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879469242DB783F600957C34 /* ContentView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		8745E68330D9472B0012721E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 87652C352CAB87A900942B11 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 87652C3C2CAB87A900942B11;
+			remoteInfo = AltCP;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		8745E67930D916600012721E /* Review.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Review.md; sourceTree = "<group>"; };
+		8745E67F30D9472B0012721E /* AltCPTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AltCPTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8745E68830D94C3D0012721E /* Report.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Report.md; sourceTree = "<group>"; };
+		8745E68A30D94D3D0012721E /* NewFeat.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = NewFeat.md; sourceTree = "<group>"; };
 		87652C3D2CAB87A900942B11 /* AltCP.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AltCP.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		87919AF32DA6886C00C58298 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		8794691B2DB783F600957C34 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -57,6 +74,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		8745E68030D9472B0012721E /* AltCPTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AltCPTests;
+			sourceTree = "<group>";
+		};
 		87652C3F2CAB87A900942B11 /* AltCP */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = AltCP;
@@ -73,6 +95,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		8745E67C30D9472B0012721E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		87652C3A2CAB87A900942B11 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -90,8 +119,12 @@
 				87DBAF1E2DF4499D00A02977 /* BASE */,
 				87919AF32DA6886C00C58298 /* README.md */,
 				87652C3F2CAB87A900942B11 /* AltCP */,
+				8745E68030D9472B0012721E /* AltCPTests */,
 				87652C3E2CAB87A900942B11 /* Products */,
 				8794692F2DB783F600957C34 /* AltCP */,
+				8745E67930D916600012721E /* Review.md */,
+				8745E68830D94C3D0012721E /* Report.md */,
+				8745E68A30D94D3D0012721E /* NewFeat.md */,
 			);
 			sourceTree = "<group>";
 		};
@@ -99,6 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				87652C3D2CAB87A900942B11 /* AltCP.app */,
+				8745E67F30D9472B0012721E /* AltCPTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -140,6 +174,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		8745E67E30D9472B0012721E /* AltCPTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8745E68530D9472B0012721E /* Build configuration list for PBXNativeTarget "AltCPTests" */;
+			buildPhases = (
+				8745E67B30D9472B0012721E /* Sources */,
+				8745E67C30D9472B0012721E /* Frameworks */,
+				8745E67D30D9472B0012721E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8745E68430D9472B0012721E /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8745E68030D9472B0012721E /* AltCPTests */,
+			);
+			name = AltCPTests;
+			packageProductDependencies = (
+			);
+			productName = AltCPTests;
+			productReference = 8745E67F30D9472B0012721E /* AltCPTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		87652C3C2CAB87A900942B11 /* AltCP */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 87652C4C2CAB87AA00942B11 /* Build configuration list for PBXNativeTarget "AltCP" */;
@@ -171,9 +228,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1600;
+				LastSwiftUpdateCheck = 2730;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					8745E67E30D9472B0012721E = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = 87652C3C2CAB87A900942B11;
+					};
 					87652C3C2CAB87A900942B11 = {
 						CreatedOnToolsVersion = 16.0;
 					};
@@ -197,22 +258,40 @@
 			projectRoot = "";
 			targets = (
 				87652C3C2CAB87A900942B11 /* AltCP */,
+				8745E67E30D9472B0012721E /* AltCPTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		8745E67D30D9472B0012721E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		87652C3B2CAB87A900942B11 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				87919B082DA6886C00C58298 /* README.md in Resources */,
+				8745E67A30D916600012721E /* Review.md in Resources */,
+				8745E68B30D94D3D0012721E /* NewFeat.md in Resources */,
+				8745E68930D94C3D0012721E /* Report.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		8745E67B30D9472B0012721E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		87652C392CAB87A900942B11 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -232,7 +311,65 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		8745E68430D9472B0012721E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 87652C3C2CAB87A900942B11 /* AltCP */;
+			targetProxy = 8745E68330D9472B0012721E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		8745E68630D9472B0012721E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.tana.AltCP.AltCPTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AltCP.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AltCP";
+				XROS_DEPLOYMENT_TARGET = 27.3;
+			};
+			name = Debug;
+		};
+		8745E68730D9472B0012721E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.tana.AltCP.AltCPTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AltCP.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AltCP";
+				XROS_DEPLOYMENT_TARGET = 27.3;
+			};
+			name = Release;
+		};
 		87652C4A2CAB87AA00942B11 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -417,6 +554,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		8745E68530D9472B0012721E /* Build configuration list for PBXNativeTarget "AltCPTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8745E68630D9472B0012721E /* Debug */,
+				8745E68730D9472B0012721E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		87652C382CAB87A900942B11 /* Build configuration list for PBXProject "AltCP" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
