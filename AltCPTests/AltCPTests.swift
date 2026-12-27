@@ -99,4 +99,75 @@ struct AltCPTests {
         #expect(state.info(for: "9999") == ["Not Found"])
         #expect(state.index(for: "9999") == nil)
     }
+
+    @Test("TALib SMA, EMA and deviation rate calculation")
+    func talibMaAndDeviation() {
+        let closes = [100.0, 110.0, 120.0, 130.0, 140.0]
+        let sma3 = TALibIndicator.sma(values: closes, period: 3)
+        #expect(sma3.count == 5)
+        #expect(sma3[0] == nil)
+        #expect(sma3[1] == nil)
+        #expect(abs((sma3[2] ?? 0) - 110.0) < 1e-9)
+        #expect(abs((sma3[3] ?? 0) - 120.0) < 1e-9)
+        #expect(abs((sma3[4] ?? 0) - 130.0) < 1e-9)
+
+        let ema3 = TALibIndicator.ema(values: closes, period: 3)
+        #expect(ema3.count == 5)
+        #expect(ema3[0] == nil)
+        #expect(ema3[1] == nil)
+        #expect(abs((ema3[2] ?? 0) - 110.0) < 1e-9)
+        #expect(abs((ema3[3] ?? 0) - 120.0) < 1e-9)
+        #expect(abs((ema3[4] ?? 0) - 130.0) < 1e-9)
+
+        let dev = TALibIndicator.deviationRate(closes: closes, ma: sma3)
+        #expect(dev[0] == nil)
+        #expect(dev[1] == nil)
+        #expect(abs((dev[2] ?? 0) - ((120.0 - 110.0) / 110.0 * 100.0)) < 1e-9)
+
+        // Zero and edge cases
+        let devZero = TALibIndicator.deviationRate(closes: [100.0, 100.0], ma: [0.0, 100.0])
+        #expect(devZero[0] == nil)
+        #expect(devZero[1] == 0.0)
+
+        let shortInput = TALibIndicator.sma(values: [100.0, 110.0], period: 5)
+        #expect(shortInput == [nil, nil])
+    }
+
+    @Test("VM computes MA on full history before slicing to display limit")
+    @MainActor
+    func vmFullHistoryMaAlignment() {
+        let full: [candle] = (0..<100).map { i in
+            let price = 1000.0 + Double(i) * 10.0
+            let dayOffset = i
+            let month = 1 + (dayOffset / 28)
+            let day = 1 + (dayOffset % 28)
+            let dateStr = String(format: "2025/%02d/%02d", month, day)
+            return (dateStr, price, price + 5.0, price - 5.0, price, 1000.0)
+        }
+        let vm = VM(ar: full, ticker: "1301")
+        vm.limit = 30
+
+        #expect(vm.ar.count == 30)
+        #expect(vm.maPeriods == [5, 25, 75])
+        #expect(vm.deviationPeriod == 25)
+        #expect(vm.maLines[25]?.count == 30)
+        #expect(vm.maLines[75]?.count == 30)
+        #expect(vm.deviationSeries.count == 30)
+        // Because MA is calculated on all 100 bars before slicing, index 0 (bar 70) already has valid 25-day MA
+        #expect(vm.maLines[25]?.first ?? nil != nil)
+        #expect(vm.deviationSeries.first ?? nil != nil)
+        // Bar 70 has index 70 (0-based), so 75-day MA starts at index 74 (slice index 4)
+        #expect((vm.maLines[75]?[3]) == nil)
+        #expect((vm.maLines[75]?[4]) != nil)
+    }
+
+    @Test("MAPreset returns expected periods for daily, weekly, and monthly timeframes")
+    func maPresetsByTimeframe() {
+        #expect(MAPreset.forTyp(.dy).periods == [5, 25, 75])
+        #expect(MAPreset.forTyp(.dy).deviationPeriod == 25)
+        #expect(MAPreset.forTyp(.wk).periods == [13, 26, 52])
+        #expect(MAPreset.forTyp(.wk).deviationPeriod == 26)
+        #expect(MAPreset.forTyp(.mn).periods == [6, 12, 24])
+        #expect(MAPreset.forTyp(.mn).deviationPeriod == 12)
+    }
 }

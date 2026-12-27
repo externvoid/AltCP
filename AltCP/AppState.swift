@@ -15,6 +15,9 @@ class AppState {
     }
     var selection: String? = nil
     var mode: Mode = .full
+    var showMA: Bool = true
+    var showDeviation: Bool = true
+    var maKind: MovingAverageKind = .sma
     var isLoadingCodes: Bool = false
     var loadError: String? = nil
 

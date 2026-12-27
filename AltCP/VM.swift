@@ -19,12 +19,26 @@ public enum Typ: Int {
 @Observable
 public class VM {
     public var ar: [candle] = []
+    public var maPeriods: [Int] = MAPreset.forTyp(.dy).periods
+    public var maLines: [Int: [Double?]] = [:]
+    public var deviationPeriod: Int = MAPreset.forTyp(.dy).deviationPeriod
+    public var deviationSeries: [Double?] = []
+
     @ObservationIgnored var wk: [candle] = []
     @ObservationIgnored var mn: [candle] = []
     @ObservationIgnored var dy: [candle] = []
     @ObservationIgnored var prevTicker: String = ""
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var isConfigured = false
+
+    var showMAInRange: Bool = true
+
+    var maKind: MovingAverageKind = .sma {
+        didSet {
+            guard isConfigured, maKind != oldValue else { return }
+            applyTypAndLimit()
+        }
+    }
 
     var limit: Int = CANNUMSMA {
         didSet {
@@ -56,10 +70,10 @@ public class VM {
 #if DEBUG
     public init(ar: [candle] = dummy, ticker: String = "0000") {
         self.dy = ar
-        self.ar = ar
         self.ticker = ticker
         self.prevTicker = ticker
         self.isConfigured = true
+        updateIndicators(from: ar, displayCount: Swift.max(ar.count, 1))
     }
 
     public init() {
@@ -88,6 +102,8 @@ public class VM {
             wk = []
             mn = []
             ar = []
+            maLines = [:]
+            deviationSeries = []
             return
         }
 
@@ -120,29 +136,83 @@ public class VM {
 
     private func applyTypAndLimit() {
         let count = Swift.max(limit, 1)
+        let sourceCandles: [candle]
         switch typ {
         case .dy:
-            ar = Array(dy.suffix(count))
+            sourceCandles = dy
         case .wk:
             if wk.isEmpty && !dy.isEmpty {
                 wk = convertToWeeklyData(from: dy)
             }
-            ar = Array(wk.suffix(count))
+            sourceCandles = wk
         case .mn:
             if mn.isEmpty && !dy.isEmpty {
                 mn = convertToMonthlyData(from: dy)
             }
-            ar = Array(mn.suffix(count))
+            sourceCandles = mn
         case .all:
-            break
+            return
         }
+        updateIndicators(from: sourceCandles, displayCount: count)
+    }
+
+    private func updateIndicators(from sourceCandles: [candle], displayCount: Int) {
+        let preset = MAPreset.forTyp(typ)
+        maPeriods = preset.periods
+        deviationPeriod = preset.deviationPeriod
+
+        guard !sourceCandles.isEmpty else {
+            ar = []
+            maLines = [:]
+            deviationSeries = []
+            return
+        }
+
+        let count = Swift.max(displayCount, 1)
+        let startIndex = Swift.max(sourceCandles.count - count, 0)
+        ar = Array(sourceCandles[startIndex...])
+
+        let fullCloses = sourceCandles.map(\.close)
+        var fullMAs: [Int: [Double?]] = [:]
+        var slicedMAs: [Int: [Double?]] = [:]
+
+        for period in preset.periods {
+            let fullSeries = TALibIndicator.movingAverage(
+                values: fullCloses,
+                period: period,
+                kind: maKind
+            )
+            fullMAs[period] = fullSeries
+            slicedMAs[period] = Array(fullSeries[startIndex...])
+        }
+
+        let baseMA = fullMAs[preset.deviationPeriod]
+            ?? TALibIndicator.movingAverage(
+                values: fullCloses,
+                period: preset.deviationPeriod,
+                kind: maKind
+            )
+        let fullDeviation = TALibIndicator.deviationRate(closes: fullCloses, ma: baseMA)
+
+        maLines = slicedMAs
+        deviationSeries = Array(fullDeviation[startIndex...])
     }
 
     @ObservationIgnored
     public var max: Double {
         guard !ar.isEmpty else { return 0 }
-        let value = ar.reduce(into: -Double.infinity) { r, e in
+        var value = ar.reduce(into: -Double.infinity) { r, e in
             r = Swift.max(r, e.open, e.high, e.low, e.close)
+        }
+        if showMAInRange {
+            for period in maPeriods {
+                guard let series = maLines[period] else { continue }
+                for item in series {
+                    if let item, item.isFinite {
+                        value = Swift.max(value, item)
+                    }
+                }
+            }
         }
         return value.isFinite ? value : 0
     }
@@ -150,8 +220,18 @@ public class VM {
     @ObservationIgnored
     public var min: Double {
         guard !ar.isEmpty else { return 0 }
-        let value = ar.reduce(into: Double.infinity) { r, e in
+        var value = ar.reduce(into: Double.infinity) { r, e in
             r = Swift.min(r, e.open, e.high, e.low, e.close)
+        }
+        if showMAInRange {
+            for period in maPeriods {
+                guard let series = maLines[period] else { continue }
+                for item in series {
+                    if let item, item.isFinite {
+                        value = Swift.min(value, item)
+                    }
+                }
+            }
         }
         return value.isFinite ? value : 0
     }

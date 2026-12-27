@@ -202,6 +202,33 @@ struct TitleBarMnu2: ViewModifier {
                                 Image(systemName: "f.circle.fill")
                             }
                         }
+
+                        Divider()
+
+                        Button {
+                            env.showMA.toggle()
+                        } label: {
+                            Text("MA")
+                            Image(systemName: env.showMA ? "checkmark.circle.fill" : "circle")
+                        }
+
+                        Button {
+                            env.showDeviation.toggle()
+                        } label: {
+                            Text("MA乖離率")
+                            Image(systemName: env.showDeviation ? "checkmark.circle.fill" : "circle")
+                        }
+
+                        Divider()
+
+                        ForEach(MovingAverageKind.allCases, id: \.self) { kind in
+                            Button {
+                                env.maKind = kind
+                            } label: {
+                                Text(kind.rawValue)
+                                Image(systemName: env.maKind == kind ? "checkmark.circle.fill" : "circle")
+                            }
+                        }
                     }
                 }
             }

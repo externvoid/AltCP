@@ -24,6 +24,12 @@ struct StockView: View {
                 chart(fsize: fsize)
             }
         }
+        .onAppear {
+            c.showMAInRange = env.showMA
+            if c.maKind != env.maKind {
+                c.maKind = env.maKind
+            }
+        }
         .onTapGesture {
             env.titleBar = c.ticker
         }
@@ -39,6 +45,8 @@ struct StockView: View {
         }
         .onChange(of: env.typ) { c.typ = env.typ }
         .onChange(of: env.limit) { c.limit = env.limit }
+        .onChange(of: env.showMA) { c.showMAInRange = env.showMA }
+        .onChange(of: env.maKind) { c.maKind = env.maKind }
         .background(
             Color("chartBg").opacity(0.5),
             in: RoundedRectangle(cornerRadius: 5.0)
@@ -52,7 +60,17 @@ extension StockView {
         ZStack(alignment: .bottomTrailing) {
             candle(fsize: fsize)
                 .modifier(OnKeyPress(c: c, codes: codes))
-            CursorOverlayView(candles: c.ar, fsize: fsize)
+            CursorOverlayView(
+                candles: c.ar,
+                maPeriods: c.maPeriods,
+                maLines: c.maLines,
+                deviationPeriod: c.deviationPeriod,
+                deviationSeries: c.deviationSeries,
+                maKind: env.maKind,
+                showMA: env.showMA,
+                showDeviation: env.showDeviation,
+                fsize: fsize
+            )
         }
     }
 }
@@ -60,6 +78,13 @@ extension StockView {
 // MARK: - CursorOverlayView
 private struct CursorOverlayView: View {
     let candles: [candle]
+    let maPeriods: [Int]
+    let maLines: [Int: [Double?]]
+    let deviationPeriod: Int
+    let deviationSeries: [Double?]
+    let maKind: MovingAverageKind
+    let showMA: Bool
+    let showDeviation: Bool
     let fsize: CGSize
 
     @State private var hoLoc: CGPoint = .zero
@@ -87,10 +112,37 @@ private struct CursorOverlayView: View {
                 ch = (bar.close - prevClose) / prevClose * 100.0
             }
         }
-        return """
-        d: \(d) v: \(v) ch: \(String(format: "%5.2f", ch))%
-        o: \(o) h: \(h) l: \(l) c: \(cl)
-        """
+
+        var lines = [
+            "d: \(d) v: \(v) ch: \(String(format: "%5.2f", ch))%",
+            "o: \(o) h: \(h) l: \(l) c: \(cl)",
+        ]
+
+        var indicatorParts: [String] = []
+        if showMA {
+            let maParts = maPeriods.compactMap { period -> String? in
+                guard let series = maLines[period],
+                      i < series.count,
+                      let val = series[i] else {
+                    return nil
+                }
+                return "\(maKind.rawValue)\(period): \(val.formatNumber)"
+            }
+            if !maParts.isEmpty {
+                indicatorParts.append(maParts.joined(separator: " "))
+            }
+        }
+        if showDeviation || showMA,
+           i < deviationSeries.count,
+           let dev = deviationSeries[i] {
+            let sign = dev >= 0 ? "+" : ""
+            indicatorParts.append("乖離(\(deviationPeriod)): \(sign)\(String(format: "%.2f", dev))%")
+        }
+        if !indicatorParts.isEmpty {
+            lines.append(indicatorParts.joined(separator: " | "))
+        }
+
+        return lines.joined(separator: "\n")
     }
 
     var body: some View {
