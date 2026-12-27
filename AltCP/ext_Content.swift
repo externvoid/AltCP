@@ -106,8 +106,26 @@ extension StockView {
         let h = size.height
         let w = width / CGFloat(n)
         let maxAbs = Swift.max(series.compactMap { $0.map(abs) }.max() ?? 1.0, 1.0)
+        let scaleAbs = ceil(maxAbs / 5.0) * 5.0
         let zeroY = h / 2.0
-        let scaleY = Swift.max(h / 2.0 - 2.0, 1.0) / maxAbs
+        let scaleY = Swift.max(h / 2.0 - 2.0, 1.0) / scaleAbs
+
+        // Horizontal 5% grid lines
+        var gridPath = Path()
+        var level = -scaleAbs
+        while level <= scaleAbs {
+            if level != 0 {
+                let y = zeroY - level * scaleY
+                gridPath.move(to: CGPoint(x: 0, y: y))
+                gridPath.addLine(to: CGPoint(x: width, y: y))
+            }
+            level += 5.0
+        }
+        ctx.stroke(
+            gridPath,
+            with: .color(.gray.opacity(0.45)),
+            style: StrokeStyle(dash: [2, 2])
+        )
 
         // 0% dashed baseline
         var zeroPath = Path()
@@ -159,7 +177,7 @@ extension StockView {
         ctx.stroke(linePath, with: .color(.yellow.opacity(0.85)), lineWidth: 1.0)
 
         ctx.draw(
-            Text("乖離(\(c.deviationPeriod)) ±\(maxAbs.formatNumber)%")
+            Text("乖離(\(c.deviationPeriod)) ±\(scaleAbs.formatNumber)%")
                 .font(.system(size: 9.5, design: .monospaced))
                 .foregroundColor(.gray),
             at: CGPoint(x: 2, y: 1),
