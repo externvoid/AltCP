@@ -35,7 +35,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+<<<<<<< HEAD
 		8745E71430E1220B0012721E /* Embed Frameworks */ = {
+=======
+		8745E7F930E52DE10012721E /* Embed Frameworks */ = {
+>>>>>>> x86_64
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
@@ -87,12 +91,20 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+<<<<<<< HEAD
 		8745E71530E1220C0012721E /* Exceptions for "BASE" folder in "Embed Frameworks" phase from "AltCP" target */ = {
+=======
+		8745E80130E533B80012721E /* Exceptions for "BASE" folder in "Embed Frameworks" phase from "AltCP" target */ = {
+>>>>>>> x86_64
 			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
 			attributesByRelativePath = {
 				libta_lib.xcframework = (CodeSignOnCopy, RemoveHeadersOnCopy, );
 			};
+<<<<<<< HEAD
 			buildPhase = 8745E71430E1220B0012721E /* Embed Frameworks */;
+=======
+			buildPhase = 8745E7F930E52DE10012721E /* Embed Frameworks */;
+>>>>>>> x86_64
 			membershipExceptions = (
 				libta_lib.xcframework,
 			);
@@ -114,7 +126,11 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				87DBAF472DF44B3F00A02977 /* Exceptions for "BASE" folder in "AltCP" target */,
+<<<<<<< HEAD
 				8745E71530E1220C0012721E /* Exceptions for "BASE" folder in "Embed Frameworks" phase from "AltCP" target */,
+=======
+				8745E80130E533B80012721E /* Exceptions for "BASE" folder in "Embed Frameworks" phase from "AltCP" target */,
+>>>>>>> x86_64
 			);
 			path = BASE;
 			sourceTree = "<group>";
@@ -231,7 +247,11 @@
 				87652C392CAB87A900942B11 /* Sources */,
 				87652C3A2CAB87A900942B11 /* Frameworks */,
 				87652C3B2CAB87A900942B11 /* Resources */,
+<<<<<<< HEAD
 				8745E71430E1220B0012721E /* Embed Frameworks */,
+=======
+				8745E7F930E52DE10012721E /* Embed Frameworks */,
+>>>>>>> x86_64
 			);
 			buildRules = (
 			);
