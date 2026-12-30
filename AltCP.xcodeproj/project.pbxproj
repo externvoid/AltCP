@@ -34,6 +34,19 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		8745E7F930E52DE10012721E /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		8745E67930D916600012721E /* Review.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Review.md; sourceTree = "<group>"; };
 		8745E67F30D9472B0012721E /* AltCPTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AltCPTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -73,6 +86,19 @@
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		8745E80130E533B80012721E /* Exceptions for "BASE" folder in "Embed Frameworks" phase from "AltCP" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			attributesByRelativePath = {
+				libta_lib.xcframework = (CodeSignOnCopy, RemoveHeadersOnCopy, );
+			};
+			buildPhase = 8745E7F930E52DE10012721E /* Embed Frameworks */;
+			membershipExceptions = (
+				libta_lib.xcframework,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		8745E68030D9472B0012721E /* AltCPTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -88,6 +114,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				87DBAF472DF44B3F00A02977 /* Exceptions for "BASE" folder in "AltCP" target */,
+				8745E80130E533B80012721E /* Exceptions for "BASE" folder in "Embed Frameworks" phase from "AltCP" target */,
 			);
 			path = BASE;
 			sourceTree = "<group>";
@@ -204,6 +231,7 @@
 				87652C392CAB87A900942B11 /* Sources */,
 				87652C3A2CAB87A900942B11 /* Frameworks */,
 				87652C3B2CAB87A900942B11 /* Resources */,
+				8745E7F930E52DE10012721E /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -514,6 +542,7 @@
 				MARKETING_VERSION = 0.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = jp.tana.AltCP;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				VERSION = 0.1.0;
@@ -545,6 +574,7 @@
 				MARKETING_VERSION = 0.2.3;
 				PRODUCT_BUNDLE_IDENTIFIER = jp.tana.AltCP;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				VERSION = 0.1.0;
