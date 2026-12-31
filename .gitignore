@@ -1,5 +1,6 @@
 .DS_Store
 AltCP.xcodeproj/xcuserdata/*
 AltCP.xcodeproj/xcuserdata/
-build/
+build.xcarchive/
 UserInterfaceState.xcuserstate
+
